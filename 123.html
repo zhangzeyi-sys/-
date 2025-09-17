@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>电影评价系统 - 详情</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui-src@2.9.10/dist/css/layui.css" media="all">
+    <script src="https://cdn.jsdelivr.net/npm/layui-src@2.9.10/dist/layui.js"></script>
+    <style>
+        .star { color: #FFB800; font-size: 24px; cursor: pointer; }
+        .comment-item { border-bottom: 1px solid #eee; padding: 15px 0; }
+        .comment-item:last-child { border: none; }
+    </style>
+</head>
+<body class="layui-layout-body">
+    <div class="layui-layout layui-layout-admin">
+        <!-- 顶部导航（同首页） -->
+        <header class="layui-header">
+            <div class="layui-logo">电影评价系统</div>
+            <ul class="layui-nav layui-nav-menu layui-nav-left">
+                <li class="layui-nav-item"><a href=" ">首页</a ></li>
+                <li class="layui-nav-item"><a href="user-center.html">个人中心</a ></li>
+                <li class="layui-nav-item"><a href="comment-manage.html">我的评价</a ></li>
+            </ul>
+            <ul class="layui-nav layui-nav-menu layui-nav-right" id="userNav">
+                <li class="layui-nav-item"><a href="login.html" id="loginBtn">登录</a ></li>
+                <li class="layui-nav-item"><a href="register.html" id="registerBtn">注册</a ></li>
+                <li class="layui-nav-item layui-hide" id="userMenu">
+                    <a href="javascript:;">
+                        < img src="https://tva1.sinaimg.cn/crop.0.0.1080.1080.180/008y8mN6ly1g6e2tdgve1j30u00u0n0j.jpg" class="layui-nav-img">
+                        <span id="userName"></span>
+                    </a >
+                    <dl class="layui-nav-child">
+                        <dd><a href="user-center.html">个人信息</a ></dd>
+                        <dd><a href="comment-manage.html">我的评价</a ></dd>
+                        <dd><a href="#" id="logoutBtn">退出登录</a ></dd>
+                    </dl>
+                </li>
+            </ul>
+        </header>
+
+        <!-- 主体内容 -->
+        <div class="layui-body" style="padding: 15px;">
+            <div class="layui-card">
+                <!-- 电影信息 -->
+                <div class="layui-card-body">
+                    <div class="layui-row">
+                        <!-- 海报 -->
+                        <div class="layui-col-md4">
+                            < img src="https://picsum.photos/id/1/600/900" class="layui-upload-img" style="width: 100%;">
+                        </div>
+                        <!-- 信息与评价表单 -->
+                        <div class="layui-col-md8">
+                            <h2 class="layui-title" id="movieTitle">肖申克的救赎</h2>
+                            <div class="layui-form-item mt-3">
+                                <label class="layui-form-label">导演</label>
+                                <div class="layui-input-inline">
+                                    <input type="text" value="弗兰克·德拉邦特" disabled class="layui-input">
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <label class="layui-form-label">主演</label>
+                                <div class="layui-input-inline">
+                                    <input type="text" value="蒂姆·罗宾斯 / 摩根·弗里曼" disabled class="layui-input">
+                                </div>
+                            </div>
+                            <div class="layui-form-item layui-form-text">
+                                <label class="layui-form-label">剧情简介</label>
+                                <div class="layui-input-block">
+                                    <textarea class="layui-textarea" disabled>该片改编自斯蒂芬·金《四季奇谭》中收录的同名小说，讲述了银行家安迪因被误判谋杀妻子及其情人而被判终身监禁，在肖申克监狱中他凭借智慧和坚韧，最终获得自由的故事。</textarea>
+                                </div>
+                            </div>
+
+                            <!-- 评分组件 -->
+                            <div class="layui-form-item mt-5">
+                                <label class="layui-form-label">你的评分</label>
+                                <div class="layui-input-block" id="starRating">
+                                    <<i class="layui-icon star" data-score="1"></</i>
+                                    <<i class="layui-icon star" data-score="2"></</i>
+                                    <<i class="layui-icon star" data-score="3"></</i>
+                                    <<i class="layui-icon star" data-score="4"></</i>
+                                    <<i class="layui-icon star" data-score="5"></</i>
+                                    <input type="hidden" id="userScore" value="0">
+                                </div>
+                            </div>
+
+                            <!-- 评价表单 -->
+                            <div class="layui-form-item layui-form-text mt-3">
+                                <label class="layui-form-label">你的评价</label>
+                                <div class="layui-input-block">
+                                    <textarea class="layui-textarea" id="userComment" placeholder="请输入不少于10字的评价"></textarea>
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <div class="layui-input-block">
+                                    <button class="layui-btn layui-btn-normal" id="submitComment">提交评价</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评价列表 -->
+            <div class="layui-card mt-5">
+                <div class="layui-card-header">
+                    <h3 class="layui-card-title">用户评价</h3>
+                </div>
+                <div class="layui-card-body" id="commentList">
+                    <!-- 无评价提示 -->
+                    

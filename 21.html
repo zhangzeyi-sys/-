@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>电影评价系统 - 首页</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui-src@2.9.10/dist/css/layui.css" media="all">
+    <script src="https://cdn.jsdelivr.net/npm/layui-src@2.9.10/dist/layui.js"></script>
+    <style>
+        .movie-card { transition: transform 0.3s; cursor: pointer; }
+        .movie-card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body class="layui-layout-body">
+    <div class="layui-layout layui-layout-admin">
+        <!-- 顶部导航栏 -->
+        <header class="layui-header">
+            <div class="layui-logo">电影评价系统</div>
+            <!-- 左侧导航 -->
+            <ul class="layui-nav layui-nav-menu layui-nav-left">
+                <li class="layui-nav-item layui-this"><a href=" ">首页</a ></li>
+                <li class="layui-nav-item"><a href="user-center.html">个人中心</a ></li>
+                <li class="layui-nav-item"><a href="comment-manage.html">我的评价</a ></li>
+            </ul>
+            <!-- 右侧用户区域 -->
+            <ul class="layui-nav layui-nav-menu layui-nav-right" id="userNav">
+                <li class="layui-nav-item"><a href="login.html" id="loginBtn">登录</a ></li>
+                <li class="layui-nav-item"><a href="register.html" id="registerBtn">注册</a ></li>
+                <li class="layui-nav-item layui-hide" id="userMenu">
+                    <a href="javascript:;">
+                        < img src="https://tva1.sinaimg.cn/crop.0.0.1080.1080.180/008y8mN6ly1g6e2tdgve1j30u00u0n0j.jpg" class="layui-nav-img">
+                        <span id="userName"></span>
+                    </a >
+                    <dl class="layui-nav-child">
+                        <dd><a href="user-center.html">个人信息</a ></dd>
+                        <dd><a href="comment-manage.html">我的评价</a ></dd>
+                        <dd><a href="#" id="logoutBtn">退出登录</a ></dd>
+                    </dl>
+                </li>
+            </ul>
+        </header>
+
+        <!-- 主体内容区 -->
+        <div class="layui-body" style="padding: 15px;">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    <h2 class="layui-title">热门电影</h2>
+                </div>
+                <div class="layui-card-body">
+                    <!-- 电影列表 - 栅格布局 -->
+                    <div class="layui-row layui-col-space30">
+                        <!-- 电影卡片1 -->
+                        <div class="layui-col-md3">
+                            <div class="layui-card movie-card" onclick="goToDetail('1')">
+                                <div class="layui-card-header layui-card-header-notice">肖申克的救赎</div>
+                                <div class="layui-card-body p-0">
+                                    < img src="https://picsum.photos/id/1/300/450" class="layui-card-img-top" alt="电影海报">
+                                </div>
+                                <div class="layui-card-footer">
+                                    <span class="layui-badge layui-bg-red">评分：9.7</span>
+                                    <span class="layui-badge layui-bg-blue ml-2">剧情 / 犯罪</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 电影卡片2 -->
+                        <div class="layui-col-md3">
+                            <div class="layui-card movie-card" onclick="goToDetail('2')">
+                                <div class="layui-card-header layui-card-header-notice">霸王别姬</div>
+                                <div class="layui-card-body p-0">
+                                    < img src="https://picsum.photos/id/2/300/450" class="layui-card-img-top" alt="电影海报">
+                                </div>
+                                <div class="layui-card-footer">
+                                    <span class="layui-badge layui-bg-red">评分：9.6</span>
+                                    <span class="layui-badge layui-bg-blue ml-2">剧情 / 爱情</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="layui-footer">© 2024 电影评价系统 | LayUI 美化版</footer>
+    </div>
+
+    <script>
+        // 初始化 LayUI 组件
+        layui.use(['element', 'layer'], function(){
+            const element = layui.element;
+            const layer = layui.layer;
+
+            // 跳转电影详情页
+            window.goToDetail = function(movieId) {
+                window.location.href = `movie-detail.html?movieId=${movieId}`;
+            };
+
+            // 登录状态判断
+            const loginUser = JSON.parse(localStorage.getItem('loginUser'));
+            if (loginUser) {
+                document.getElementById('loginBtn').parentElement.classList.add('layui-hide');
+                document.getElementById('registerBtn').parentElement.classList.add('layui-hide');
+                document.getElementById('userMenu').classList.remove('layui-hide');
+                document.getElementById('userName').textContent = loginUser.username;
+
+                // 退出登录
+                document.getElementById('logoutBtn').onclick = function() {
+                    localStorage.removeItem('loginUser');
+                    layer.msg('退出成功', {icon: 1}, function(){
+                        window.location.reload();
+                    });
+                };
+            }
+        });
+    </script>
+</body>
+</html>

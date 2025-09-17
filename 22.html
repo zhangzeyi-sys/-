@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>电影评价系统 - 登录</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui-src@2.9.10/dist/css/layui.css" media="all">
+    <script src="https://cdn.jsdelivr.net/npm/layui-src@2.9.10/dist/layui.js"></script>
+    <style>
+        body { background: #f2f2f2; }
+        .login-box { margin: 100px auto; width: 400px; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <div class="layui-card">
+            <div class="layui-card-header layui-bg-blue text-white">
+                <h3 class="layui-card-title text-center">用户登录</h3>
+            </div>
+            <div class="layui-card-body">
+                <form class="layui-form" id="loginForm">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">用户名</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="username" lay-verify="required" placeholder="请输入用户名" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">密码</label>
+                        <div class="layui-input-block">
+                            <input type="password" name="password" lay-verify="required" placeholder="请输入密码" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <div class="layui-input-block">
+                            <button class="layui-btn layui-btn-normal layui-btn-fluid" lay-submit lay-filter="loginSubmit">登录</button>
+                        </div>
+                    </div>
+                    <div class="layui-form-item text-center">
+                        <span>还没有账号？</span>
+                        <a href=" " class="layui-text-color-blue">立即注册</a >
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        layui.use(['form', 'layer'], function(){
+            const form = layui.form;
+            const layer = layui.layer;
+
+            // 表单提交监听
+            form.on('submit(loginSubmit)', function(data){
+                const { username, password } = data.field;
+                const registeredUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+
+                // 验证用户
+                const user = registeredUsers.find(u => u.username === username && u.password === password);
+                if (!user) {
+                    layer.msg('用户名或密码错误', {icon: 2});
+                    return false;
+                }
+
+                // 保存登录状态
+                localStorage.setItem('loginUser', JSON.stringify(user));
+                layer.msg('登录成功', {icon: 1}, function(){
+                    window.location.href = 'index.html'; // 跳首页
+                });
+                return false;
+            });
+        });
+    </script>
+</body>
+</html>
