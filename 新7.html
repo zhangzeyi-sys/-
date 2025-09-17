@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>个人中心</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏（与首页一致，保持风格统一） -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href=" ">电影评价系统</a >
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">首页</a ></li>
+                    <li class="nav-item"><a class="nav-link active" href="user-center.html">个人中心</a ></li>
+                    <li class="nav-item"><a class="nav-link" href="comment-manage.html">我的评价</a ></li>
+                </ul>
+                <div class="navbar-nav">
+                    <a class="nav-link" href="login.html" id="loginBtn">登录</a >
+                    <a class="nav-link ms-2" href="register.html" id="registerBtn">注册</a >
+                    <span class="nav-link ms-2 text-light d-none" id="userName"></span>
+                    <a class="nav-link ms-2 d-none" href="#" id="logoutBtn">退出</a >
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 个人中心主体 -->
+    <div class="container my-5">
+        <h2 class="mb-4">个人中心</h2>
+        <!-- 未登录提示 -->
+        <div class="alert alert-warning d-none" id="noLoginTip">
+            请先<a href="login.html" class="alert-link">登录</a >，查看个人信息
+        </div>
+
+        <!-- 个人信息卡片（登录后显示） -->
+        <div class="row d-none" id="userInfoCard">
+            <!-- 左侧信息展示 -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">基本信息</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">用户名：</label>
+                            <span id="showUsername"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">邮箱：</label>
+                            <span id="showEmail"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">手机号：</label>
+                            <span id="showPhone"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">我的评价数：</label>
+                            <span id="commentCount"></span>
+                        </div>
+                        <button class="btn btn-secondary" id="editBtn">编辑信息</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧编辑表单（默认隐藏） -->
+            <div class="col-md-6 d-none" id="editFormCard">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">编辑个人信息</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="editForm">
+                            <div class="mb-3">
+                                <label for="editEmail" class="form-label">邮箱</label>
+                                <input type="email" class="form-control" id="editEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editPhone" class="form-label">手机号</label>
+                                <input type="tel" class="form-control" id="editPhone" required placeholder="11位手机号">
+                            </div>
+                            <div class="mb-3">
+                                <label for="editPwd" class="form-label">修改密码（选填）</label>
+                                <input type="password" class="form-control" id="editPwd" placeholder="不修改请留空">
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">保存修改</button>
+                                <button type="button" class="btn btn-light border" id="cancelEdit">取消</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载时验证登录状态
+        window.onload = function() {
+            const loginUser = JSON.parse(localStorage.getItem('loginUser'));
+            const registeredUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+
+            // 1. 处理导航栏登录状态（复用首页逻辑）
+            if (loginUser) {
+                document.getElementById('loginBtn').classList.add('d-none');
+                document.getElementById('registerBtn').classList.add('d-none');
+                document.getElementById('userName').classList.remove('d-none');
+                document.getElementById('logoutBtn').classList.remove('d-none');
+                document.getElementById('userName').textContent = `欢迎，${loginUser.username}`;
+
+                // 退出登录
+                document.getElementById('logoutBtn').onclick = () => {
+                    localStorage.removeItem('loginUser');
+                    window.location.reload();
+                };
+            }
+
+            // 2. 展示个人信息或未登录提示
+            if (!loginUser) {
+                document.getElementById('noLoginTip').classList.remove('d-none');
+                return;
+            }
+            document.getElementById('userInfoCard').classList.remove('d-none');
+
+            // 3. 填充用户信息到页面
+            const user = registeredUsers.find(u => u.username === loginUser.username);
+            document.getElementById('showUsername').textContent = user.username;
+            document.getElementById('showEmail').textContent = user.email;
+            document.getElementById('showPhone').textContent = user.phone;
+            document.getElementById('commentCount').textContent = user.comments.length;
+
+            // 4. 编辑信息交互
+            const editBtn = document.getElementById('editBtn');
+            const cancelEdit = document.getElementById('cancelEdit');
+            const editFormCard = document.getElementById('editFormCard');
+
+            // 点击编辑：显示表单并填充当前信息
+            editBtn.onclick = () => {
+                document.getElementById('editEmail').value = user.email;
+                document.getElementById('editPhone').value = user.phone;
+                editFormCard.classList.remove('d-none');
+            };
+
+            // 点击取消：隐藏表单
+            cancelEdit.onclick = () => {
+                editFormCard.classList.add('d-none');
+            };
+
+            // 提交修改：更新localStorage
+            document.getElementById('editForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newEmail = document.getElementById('editEmail').value;
+                const newPhone = document.getElementById('editPhone').value;
+                const newPwd = document.getElementById('editPwd').value;
+
+                // 验证手机号格式
+                if (!/^1[3-9]\d{9}$/.test(newPhone)) {
+                    alert('请输入有效的11位手机号');
+                    return;
+                }
+
+                // 更新用户数据
+                const userIndex = registeredUsers.findIndex(u => u.username === user.username);
+                registeredUsers[userIndex].email = newEmail;
+                registeredUsers[userIndex].phone = newPhone;
+                if (newPwd) registeredUsers[userIndex].password = newPwd; // 密码非空才修改
+
+                // 保存到本地存储
+                localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers));
+                localStorage.setItem('loginUser', JSON.stringify(registeredUsers[userIndex]));
+
+                // 刷新页面显示最新信息
+                alert('信息修改成功！');
+                window.location.reload();
+            });
+        };
+    </script>
+</body>
+</html>

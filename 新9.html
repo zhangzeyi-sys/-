@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>我的评价管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</head>
+<body>
+    <!-- 导航栏（与首页一致） -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href=" ">电影评价系统</a >
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">首页</a ></li>
+                    <li class="nav-item"><a class="nav-link" href="user-center.html">个人中心</a ></li>
+                    <li class="nav-item"><a class="nav-link active" href="comment-manage.html">我的评价</a ></li>
+                </ul>
+                <div class="navbar-nav">
+                    <a class="nav-link" href="login.html" id="loginBtn">登录</a >
+                    <a class="nav-link ms-2" href="register.html" id="registerBtn">注册</a >
+                    <span class="nav-link ms-2 text-light d-none" id="userName"></span>
+                    <a class="nav-link ms-2 d-none" href="#" id="logoutBtn">退出</a >
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 评价管理主体 -->
+    <div class="container my-5">
+        <h2 class="mb-4">我的评价管理</h2>
+        <!-- 未登录提示 -->
+        <div class="alert alert-warning d-none" id="noLoginTip">
+            请先<a href="login.html" class="alert-link">登录</a >，查看我的评价
+        </div>
+
+        <!-- 评价管理区（登录后显示） -->
+        <div class="d-none" id="commentManageArea">
+            <!-- 筛选栏 -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">按电影筛选：</label>
+                            <select class="form-select" id="movieFilter">
+                                <option value="all">全部电影</option>
+                                <option value="1">肖申克的救赎</option>
+                                <option value="2">霸王别姬</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted">共 <strong id="totalComment">0</strong> 条评价</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评价列表 -->
+            <div id="myCommentList">
+                <!-- 无评价提示 -->
+                <div class="alert alert-info text-center" id="noCommentTip">
+                    你还没有发表过评价，去<a href="index.html" class="alert-link">首页</a >看看电影吧～
+                </div>
+                <!-- 评价卡片会通过JS动态渲染 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载时初始化
+        window.onload = function() {
+            const loginUser = JSON.parse(localStorage.getItem('loginUser'));
+            const registeredUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+
+            // 1. 处理导航栏登录状态
+            if (loginUser) {
+                document.getElementById('loginBtn').classList.add('d-none');
+                document.getElementById('registerBtn').classList.add('d-none');
+                document.getElementById('userName').classList.remove('d-none');
+                document.getElementById('logoutBtn').classList.remove('d-none');
+                document.getElementById('userName').textContent = `欢迎，${loginUser.username}`;
+
+                document.getElementById('logoutBtn').onclick = () => {
+                    localStorage.removeItem('loginUser');
+                    window.location.reload();
+                };
+            }
+
+            // 2. 验证登录：未登录显示提示，登录则加载评价
+            if (!loginUser) {
+                document.getElementById('noLoginTip').classList.remove('d-none');
+                return;
+            }
+            document.getElementById('commentManageArea').classList.remove('d-none');
+
+            // 3. 获取当前用户的所有评价
+            const user = registeredUsers.find(u => u.username === loginUser.username);
+            const userComments = user.comments || [];
+
+            // 4. 更新评价总数
+            document.getElementById('totalComment').textContent = userComments.length;
+
+            // 5. 渲染评价列表（默认显示全部）
+            renderComments(userComments);
+
+            // 6. 筛选功能：按电影ID筛选评价
+            document.getElementById('movieFilter').addEventListener('change', (e) => {
+                const filterValue = e.target.value;
+                let filteredComments = userComments;
+                if (filterValue !== 'all') {
+                    filteredComments = userComments.filter(cmt => cmt.movieId === filterValue);
+                }
+                renderComments(filteredComments);
+            });
+
+            // 7. 渲染评价列表的核心函数
+            function renderComments(comments) {
+                const commentList = document.getElementById('myCommentList');
+                const noCommentTip = document.getElementById('noCommentTip');
+
+                // 无评价时显示提示
+                if (comments.length === 0) {
+                    noCommentTip.classList.remove('d-none');
+                    commentList.innerHTML = '';
+                    return;
+                }
+                noCommentTip.classList.add('d-none');
+
+                // 生成评价卡片HTML
+                let commentHtml = '';
+                comments.forEach((cmt, index) => {
+                    // 生成星级评分的HTML
+                    const starHtml = Array(5).fill().map((_, i) => 
+                        `<<i class="bi ${i < cmt.score ? 'bi-star-fill text-warning' : 'bi-star text-muted'}"></</i>`
+                    ).join('');
+
+                    commentHtml += `
+                        <div class="card mb-3">
+                            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">${cmt.movieTitle}</h5>
+                                <span class="text-muted">${cmt.time}</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2">${starHtml}</div>
+                                <p class="card-text">${cmt.content}</p >
+                                <button class="btn btn-sm btn-danger" data-index="${index}">
+                                    <<i class="bi bi-trash"></</i> 删除
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                // 插入HTML并绑定删除事件
+                commentList.innerHTML = commentHtml;
+                bindDeleteEvent();
+            }
+
+            // 8. 绑定删除评价事件
+            function bindDeleteEvent() {
+                const deleteBtns = document.querySelectorAll('.btn-danger');
+                deleteBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const commentIndex = e.target.dataset.index || e.target.parentElement.dataset.index;
+                        if (!confirm('确定要删除这条评价吗？')) return;
+
+                        // 从用户评价数组中删除
+                        user.comments.splice(commentIndex, 1);
+
+                        // 更新localStorage
+                        const userIndex = registeredUsers.findIndex(u => u.username === user.username);
+                        registeredUsers[userIndex] = user;
+                        localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers));
+                        localStorage.setItem('loginUser', JSON.stringify(user));
+
+                        // 重新渲染列表（保持当前筛选状态）
+                        const filterValue = document.getElementById('movieFilter').value;
+                        let filteredComments = user.comments;
+                        if (filterValue !== 'all') {
+                            filteredComments = user.comments.filter(cmt => cmt.movieId === filterValue);
+                        }
+                        renderComments(filteredComments);
+                        // 更新评价总数
+                        document.getElementById('totalComment').textContent = user.comments.length;
+                    });
+                });
+            }
+        };
+    </script>
+</body>
+</html>
